@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animal RNG</title>
+<meta name="claude:search" content="Um jogo de RNG de animais no navegador com 500 animais: 100 bichos, cada um em cinco versões (normal, de ouro, das sombras, de gelo e arco-íris), com raridades de comum até secreto, mais raro que 1 em 1.000.000. Tem animação de sorteio, revelação especial para animais raros, rolagem automática, bônus de sorte e uma coleção (Animaldex) com filtros por raridade. Visual de selva verde-escura com letras grandes e divertidas, parecido com jogos tipo Sol's RNG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4e6bd,#0b1f18);--ink:light-dark(#17261f,#f4ecd6);--jungle:#0f3b2e;--leaf:#1d5a45;--sand:#f4e6bd;--hot:#ff7a1a;--card:light-dark(#fff8e3,#132c23);--line:light-dark(#e2cf98,#24473a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.rb{animation:rb 2.4s linear infinite}
+@keyframes rb{from{filter:saturate(2.2) hue-rotate(0deg) drop-shadow(0 0 10px #fff8)}to{filter:saturate(2.2) hue-rotate(360deg) drop-shadow(0 0 10px #fff8)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--jungle);color:var(--sand)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap}
+.logo{font-family:"Lilita One";font-size:26px;color:var(--sand);text-decoration:none}
+.logo b{color:var(--hot);font-weight:400}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--sand);text-decoration:none;font-weight:700;padding:10px 14px;border-radius:999px}
+nav a:hover{background:var(--leaf)}
+nav a.on{background:var(--hot);color:#2a1200}
+.page:not(.on){display:none}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#inicio">Animal <b>RNG</b></a>
+  <nav id="nav"><a href="#inicio">Início</a><a href="#jogar">Jogar</a><a href="#animaldex">Animaldex</a><a href="#raridades">Raridades</a><a href="#sobre">Sobre</a></nav>
+</div></header>
+
+<style>
+#inicio{background:var(--jungle);color:var(--sand);position:relative;overflow:hidden;padding:56px 0 64px;text-align:center}
+#inicio::before{content:"";position:absolute;width:700px;height:700px;left:50%;top:40%;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#2d6b54 0%,transparent 65%);pointer-events:none}
+.home{position:relative;z-index:1}
+.home h1{font-size:clamp(56px,12vw,110px);line-height:.95}
+.home h1 b{color:var(--hot);font-weight:400;display:block}
+.home .sub{font-size:19px;max-width:40ch;margin:16px auto 0;opacity:.92}
+.parade{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:30px auto 0;max-width:900px}
+.parade div{font-size:clamp(40px,7vw,64px);animation:bob 2.4s ease-in-out infinite}
+.parade div:nth-child(2n){animation-delay:-1.2s}
+.parade div:nth-child(3n){animation-delay:-.6s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.cta a{min-height:56px;display:inline-grid;place-items:center;padding:0 28px;border-radius:18px;font-family:"Lilita One";font-size:24px;text-decoration:none}
+.cta .go{background:var(--hot);color:#2a1200;box-shadow:0 7px 0 #b34f05}
+.cta .alt{border:3px solid var(--sand);color:var(--sand)}
+.hstats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+.hstats div{background:rgba(0,0,0,.25);border-radius:16px;padding:10px 20px;min-width:150px}
+.hstats b{display:block;font-family:"Lilita One";font-weight:400;font-size:30px;color:#ffd23f}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feat{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:var(--ink);display:block}
+.feat:hover{border-color:var(--hot)}
+.feat .big{font-size:52px;line-height:1.1}
+.feat h3{font-size:28px;margin-top:8px}
+.feat p{margin:6px 0 0}
+</style>
+<div class="page" id="inicio-page">
+<section id="inicio"><div class="wrap home">
+  <h1>Animal<b>RNG</b></h1>
+  <p class="sub">500 animais escondidos na selva. Role a sorte, colecione todos e ache os secretos!</p>
+  <div class="parade" id="parade"></div>
+  <div class="cta"><a class="go" href="#jogar">Jogar agora</a><a class="alt" href="#animaldex">Ver Animaldex</a></div>
+  <div class="hstats">
+    <div><b id="hRolls">0</b>rolagens</div>
+    <div><b id="hFound">0/500</b>animais achados</div>
+  </div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>O que tem no site</h2>
+  <p class="lead">Escolha por onde começar.</p>
+  <div class="feats">
+    <a class="feat" href="#jogar"><div class="big">🎲</div><h3>Jogar</h3><p>Aperte ROLAR e descubra qual animal vai sair. Tem rolagem automática e bônus de sorte.</p></a>
+    <a class="feat" href="#animaldex"><div class="big">📖</div><h3>Animaldex</h3><p>Sua coleção com os 500 animais, com filtros por raridade.</p></a>
+    <a class="feat" href="#raridades"><div class="big">💎</div><h3>Raridades</h3><p>Veja a chance de cada raridade e as 5 versões de cada animal.</p></a>
+    <a class="feat" href="#sobre"><div class="big">❓</div><h3>Sobre</h3><p>Como jogar, dicas e como o site foi feito.</p></a>
+  </div>
+</div></section>
+</div>
+
+<style>
+#jogar{background:var(--jungle);color:var(--sand);position:relative;overflow:hidden;padding:28px 0 56px}
+#jogar::before,#jogar::after{content:"";position:absolute;border-radius:50%;background:var(--leaf);opacity:.55;pointer-events:none}
+#jogar::before{width:520px;height:520px;left:-200px;bottom:-260px}
+#jogar::after{width:420px;height:420px;right:-160px;top:-180px}
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero h1 span{color:var(--hot)}
+.hero p{max-width:46ch;font-size:17px;opacity:.9}
+.stage{background:#0a2a20;border:4px solid #2d6b54;border-radius:28px;padding:22px;text-align:center;box-shadow:0 18px 0 #082019}
+.pet{font-size:clamp(96px,18vw,150px);line-height:1.15;height:1.2em;display:grid;place-items:center}
+.pet.spin{animation:wob .12s infinite alternate}
+@keyframes wob{from{transform:rotate(-6deg) scale(.95)}to{transform:rotate(6deg) scale(1.03)}}
+.pet.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pname{font-family:"Lilita One";font-size:30px;margin-top:4px}
+.ptag{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;font-weight:900;font-size:15px;color:#111}
+.chance{font-size:15px;opacity:.85;margin-top:6px}
+.roll{margin-top:18px;width:100%;max-width:340px;min-height:64px;border:0;border-radius:18px;background:var(--hot);color:#2a1200;font-family:"Lilita One";font-size:30px;box-shadow:0 7px 0 #b34f05;transition:transform .08s}
+.roll:active{transform:translateY(5px);box-shadow:0 2px 0 #b34f05}
+.roll:disabled{opacity:.7;cursor:wait}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #2d6b54;background:transparent;color:var(--sand);font-weight:700}
+.chip[aria-pressed=true]{background:var(--sand);color:var(--jungle);border-color:var(--sand)}
+.luck{margin-top:16px;text-align:left}
+.luck small{display:flex;justify-content:space-between;font-weight:700;font-size:14px;gap:8px}
+.bar{height:14px;border-radius:99px;background:#082019;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,var(--hot));transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stats div{background:rgba(0,0,0,.22);border-radius:16px;padding:12px}
+.stats b{display:block;font-family:"Lilita One";font-size:28px;font-weight:400;color:#ffd23f}
+.stats span{font-size:14px}
+.log{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.log span{background:rgba(0,0,0,.22);border-radius:12px;padding:4px 10px;font-size:14px}
+</style>
+<section class="page" id="jogar"><div class="wrap hero">
+  <div>
+    <h1>Role a sorte e<br>encontre o <span>animal secreto</span></h1>
+    <p>Cada clique sorteia um dos 500 animais. Os comuns aparecem toda hora, mas as versões de Gelo e Arco-íris podem ser mais raras que 1 em um milhão. Junte todos na sua Animaldex!</p>
+    <div class="stats">
+      <div><b id="sRolls">0</b><span>rolagens</span></div>
+      <div><b id="sFound">0/500</b><span>animais achados</span></div>
+      <div><b id="sBest">—</b><span>melhor achado</span></div>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div class="stage">
+    <div class="pet" id="pet">🥚</div>
+    <div class="pname" id="pname">Clique em Rolar!</div>
+    <div class="ptag" id="ptag" hidden></div>
+    <div class="chance" id="pchance">Que animal vai sair?</div>
+    <button class="roll" id="rollBtn">ROLAR</button>
+    <div class="row">
+      <button class="chip" id="autoBtn" aria-pressed="false">Rolagem automática</button>
+      <button class="chip" id="fastBtn" aria-pressed="false">Modo rápido</button>
+    </div>
+    <div class="luck">
+      <small><span>Bônus de sorte (sorte x3 a cada 10 rolagens)</span><span id="luckTxt">0/10</span></small>
+      <div class="bar"><i id="luckBar"></i></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#flash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;color:#fff;padding:20px;cursor:pointer}
+#flash[hidden]{display:none}
+#flash .big{font-size:clamp(120px,30vw,220px)}
+#flash h2{font-size:clamp(34px,7vw,60px);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+#flash p{font-weight:900;font-size:20px;margin:8px 0 0}
+#flash small{display:block;margin-top:18px;opacity:.8}
+</style>
+<div id="flash" hidden role="dialog" aria-label="Animal raro encontrado"></div>
+
+<style>
+section.band{padding:56px 0}
+.band h2{font-size:clamp(32px,5vw,46px)}
+.band .lead{max-width:60ch;margin:8px 0 18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filters button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--jungle);color:var(--sand);border-color:var(--jungle)}
+.filters i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dexinfo{font-weight:700;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}
+.card .e{font-size:46px;line-height:1.2;display:inline-block}
+.card.locked .e{filter:brightness(0)!important;opacity:.3;animation:none}
+.card h3{font-size:16px;margin-top:4px}
+.card .t{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-weight:900;font-size:13px;color:#111}
+.card .n{font-size:13px;margin-top:6px;opacity:.8}
+.reset{margin-top:22px;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700}
+</style>
+<section class="band page" id="animaldex"><div class="wrap">
+  <h2>Animaldex</h2>
+  <p class="lead">Os 500 animais do jogo. Os que você ainda não achou aparecem como sombra, com o nome escondido. Use os botões para filtrar.</p>
+  <div class="filters" id="filters"></div>
+  <p class="dexinfo" id="dexInfo"></p>
+  <div class="grid" id="dexGrid"></div>
+  <button class="reset" id="resetBtn">Recomeçar coleção</button>
+</div></section>
+
+<style>
+#raridades{background:var(--jungle);color:var(--sand)}
+.tiers{display:grid;gap:10px}
+.tier{display:grid;grid-template-columns:120px minmax(0,1fr) 150px;gap:14px;align-items:center}
+.tier b{font-family:"Lilita One";font-weight:400;font-size:20px}
+.track{height:22px;border-radius:99px;background:#082019;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px}
+.tier span{text-align:right;font-weight:700;font-size:15px}
+.vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:34px}
+.var{background:rgba(0,0,0,.22);border-radius:18px;padding:14px;text-align:center}
+.var .e{font-size:54px;display:inline-block}
+.var h3{font-size:22px}
+.var p{margin:2px 0 0;font-size:15px}
+@media(max-width:520px){.tier{grid-template-columns:84px minmax(0,1fr) 110px;gap:8px}.tier b{font-size:16px}.tier span{font-size:13px}}
+</style>
+<section class="band page" id="raridades"><div class="wrap">
+  <h2>As raridades</h2>
+  <p class="lead">Quanto mais rara, menor a barra. Os números mostram a chance de sair algum animal daquele grupo numa rolagem normal.</p>
+  <div class="tiers" id="tiers"></div>
+  <div class="vars" id="vars"></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px}
+.step h3{font-size:24px;color:var(--hot)}
+.step p{margin:6px 0 0}
+footer{background:var(--jungle);color:var(--sand);padding:26px 0;text-align:center;font-size:15px}
+footer b{font-family:"Lilita One";font-weight:400;font-size:20px}
+</style>
+<section class="band page" id="sobre"><div class="wrap">
+  <h2>Sobre o Animal RNG</h2>
+  <p class="lead">É fácil: role, colecione e cace os raros.</p>
+  <div class="steps">
+    <div class="step"><h3>Role</h3><p>Aperte ROLAR (ou a barra de espaço). Quanto mais raro o animal, menor a chance de ele aparecer.</p></div>
+    <div class="step"><h3>Ganhe sorte</h3><p>A cada 10 rolagens, a próxima tem sorte x3, deixando os animais Incomuns para cima três vezes mais fáceis.</p></div>
+    <div class="step"><h3>Colecione</h3><p>São 100 animais em 5 versões cada. Cada um novo entra na Animaldex, e seu progresso fica salvo neste navegador.</p></div>
+    <div class="step"><h3>Ache os secretos</h3><p>Os animais Secretos são mais raros que 1 em 1.000.000. Você tem sorte suficiente?</p></div>
+  </div>
+  <h2 style="margin-top:44px;font-size:34px">Dicas</h2>
+  <div class="steps" style="margin-top:16px">
+    <div class="step"><h3>Use a rolagem automática</h3><p>Ligue a rolagem automática e o modo rápido para rolar muitas vezes sem cansar o dedo.</p></div>
+    <div class="step"><h3>Fique de olho no x3</h3><p>A barra de sorte mostra quando a próxima rolagem vale triplo. É a melhor hora para torcer!</p></div>
+    <div class="step"><h3>Filtre a Animaldex</h3><p>Use "Só os que achei" e os botões de raridade para ver o que ainda falta.</p></div>
+  </div>
+  <h2 style="margin-top:44px;font-size:34px">Como o site foi feito</h2>
+  <p class="lead">O Animal RNG é feito só com HTML (a estrutura), CSS (as cores e o visual) e JavaScript (o sorteio e a coleção). As versões de Ouro, Sombras, Gelo e Arco-íris são os mesmos animais com filtros de cor do CSS.</p>
+</div></section>
+
+<footer><div class="wrap"><b>Animal RNG</b><br>Um jogo de sorte feito com HTML, CSS e JavaScript.</div></footer>
+
+<script>
+{
+const T={
+  comum:{n:"Comum",c:"#d9d9d9",max:50},incomum:{n:"Incomum",c:"#7ee081",max:250},raro:{n:"Raro",c:"#5ab3ff",max:1500},
+  epico:{n:"Épico",c:"#c07bff",max:15000},lendario:{n:"Lendário",c:"#ffd23f",max:150000},mitico:{n:"Mítico",c:"#ff6b9a",max:1000000},secreto:{n:"Secreto",c:"#00f0e0",max:Infinity}
+};
+const TK=Object.keys(T);
+// 100 animais, do mais comum ao mais raro
+const BASE=`galinha|🐔|Galinha
+rato|🐭|Ratinho
+pintinho|🐤|Pintinho
+coelho|🐰|Coelho
+caracol|🐌|Caracol
+porco|🐷|Porquinho
+sapo|🐸|Sapo
+ovelha|🐑|Ovelha
+lagarta|🐛|Lagarta
+formiga|🐜|Formiga
+abelha|🐝|Abelha
+joaninha|🐞|Joaninha
+peixe|🐟|Peixe
+passarinho|🐦|Passarinho
+pomba|🕊️|Pomba
+galo|🐓|Galo
+camundongo|🐁|Camundongo
+lebre|🐇|Lebre
+cachorro|🐶|Cachorro
+gato|🐱|Gato
+vaca|🐮|Vaca
+pato|🦆|Pato
+borboleta|🦋|Borboleta
+grilo|🦗|Grilo
+hamster|🐹|Hamster
+cabra|🐐|Cabra
+carneiro|🐏|Carneiro
+boi|🐄|Boi
+cavalo|🐴|Cavalo
+peru|🦃|Peru
+tartaruga|🐢|Tartaruga
+esquilo|🐿️|Esquilo
+ourico|🦔|Ouriço
+poodle|🐩|Poodle
+peixetropical|🐠|Peixe Tropical
+baiacu|🐡|Baiacu
+caranguejo|🦀|Caranguejo
+camarao|🦐|Camarão
+lagartixa|🦎|Lagartixa
+macaco|🐒|Macaco
+besouro|🪲|Besouro
+caogui|🦮|Cão-guia
+touro|🐂|Touro
+porcao|🐖|Porcão
+cobra|🐍|Cobra
+morcego|🦇|Morcego
+aranha|🕷️|Aranha
+escorpiao|🦂|Escorpião
+lagosta|🦞|Lagosta
+gamba|🦨|Gambá
+texugo|🦡|Texugo
+castor|🦫|Castor
+lontra|🦦|Lontra
+raposa|🦊|Raposa
+coruja|🦉|Coruja
+pinguim|🐧|Pinguim
+arara|🦜|Arara
+coala|🐨|Coala
+cervo|🦌|Cervo
+javali|🐗|Javali
+lhama|🦙|Lhama
+camelo|🐫|Camelo
+dromedario|🐪|Dromedário
+cisne|🦢|Cisne
+girafa|🦒|Girafa
+zebra|🦓|Zebra
+golfinho|🐬|Golfinho
+preguica|🦥|Bicho-preguiça
+bisao|🦬|Bisão
+bufalo|🐃|Búfalo
+foca|🦭|Foca
+pavao|🦚|Pavão
+lobo|🐺|Lobo
+urso|🐻|Urso
+cavalocorrida|🐎|Cavalo de Corrida
+flamingo|🦩|Flamingo
+canguru|🦘|Canguru
+hipopotamo|🦛|Hipopótamo
+rinoceronte|🦏|Rinoceronte
+jacare|🐊|Jacaré
+leao|🦁|Leão
+tigre|🐯|Tigre
+tigrebengala|🐅|Tigre-de-bengala
+leopardo|🐆|Leopardo
+elefante|🐘|Elefante
+gorila|🦍|Gorila
+orangotango|🦧|Orangotango
+tubarao|🦈|Tubarão
+panda|🐼|Panda
+polvo|🐙|Polvo
+lula|🦑|Lula Gigante
+dodo|🦤|Dodô
+baleiajubarte|🐳|Baleia Jubarte
+aguia|🦅|Águia Dourada
+baleia|🐋|Baleia Azul
+mamute|🦣|Mamute
+brontossauro|🦕|Brontossauro
+trex|🦖|T-Rex
+unicornio|🦄|Unicórnio
+dragao|🐉|Dragão`.split("\n").map(l=>l.split("|"));
+const V=[
+  {k:"",n:"",m:1,f:""},
+  {k:"ouro",n:" de Ouro",m:5,f:"sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 8px #ffd23f)"},
+  {k:"sombra",n:" das Sombras",m:15,f:"brightness(.45) contrast(1.6) saturate(.6) drop-shadow(0 0 10px #a64dff)"},
+  {k:"gelo",n:" de Gelo",m:50,f:"grayscale(1) sepia(1) hue-rotate(160deg) saturate(3) brightness(1.2) drop-shadow(0 0 10px #8ff3ff)"},
+  {k:"arco",n:" Arco-íris",m:200,f:"rb"}
+];
+const A=[];
+BASE.forEach(([id,e,n],i)=>{
+  const r=2*Math.pow(2500,i/(BASE.length-1));
+  V.forEach(v=>A.push({id:v.k?id+"-"+v.k:id,e,n:n+v.n,w:1/(r*v.m),f:v.f,v:v.k}));
+});
+const W1=A.reduce((s,a)=>s+a.w,0);
+A.forEach(a=>{a.c=Math.max(2,Math.round(W1/a.w));a.t=TK.find(k=>a.c<T[k].max)});
+A.sort((a,b)=>a.c-b.c);
+const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("pt-BR");
+const look=a=>a.f==="rb"?' class="e rb"':` class="e" style="filter:${a.f}"`;
+function paint(el,a){el.classList.remove("rb");el.style.filter="";if(a.f==="rb")el.classList.add("rb");else if(a.f)el.style.filter=a.f;}
+const KEY="animal-rng-v1";
+let S={rolls:0,found:{},best:null};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.rolls==="number")S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let busy=false,auto=false,fast=false,autoTimer=null,filt="todos",onlyFound=false;
+
+function pick(luck){
+  let tot=0;const ws=A.map(a=>{const w=a.c>=50?a.w*luck:a.w;tot+=w;return w});
+  let x=Math.random()*tot;
+  for(let i=0;i<A.length;i++){x-=ws[i];if(x<=0)return A[i]}
+  return A[0];
+}
+function tag(el,a){el.textContent=T[a.t].n;el.style.background=T[a.t].c;el.hidden=false}
+const foundCount=()=>A.filter(a=>S.found[a.id]).length;
+
+function renderStats(){
+  $("sRolls").textContent=fmt(S.rolls);
+  $("sFound").textContent=$("hFound").textContent=foundCount()+"/"+A.length;
+  $("hRolls").textContent=fmt(S.rolls);
+  const b=byId[S.best];
+  $("sBest").textContent=b?"1/"+fmt(b.c):"—";
+  $("sBest").title=b?b.n:"";
+  const p=S.rolls%10;
+  $("luckTxt").textContent=(p===9?"PRÓXIMA x3!":p+"/10");
+  $("luckBar").style.width=((p+1)/10*100)+"%";
+}
+function renderFilters(){
+  const opts=[["todos","Todos",""],...TK.map(k=>[k,T[k].n,T[k].c])];
+  $("filters").innerHTML=opts.map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${filt===k}">${c?`<i style="background:${c}"></i>`:""}${n}</button>`).join("")
+    +`<button data-only aria-pressed="${onlyFound}">Só os que achei</button>`;
+}
+function renderDex(){
+  const list=A.filter(a=>(filt==="todos"||a.t===filt)&&(!onlyFound||S.found[a.id]));
+  const have=list.filter(a=>S.found[a.id]).length;
+  $("dexInfo").textContent=onlyFound?`${list.length} animais encontrados neste filtro`:`Você achou ${have} de ${list.length} animais neste filtro`;
+  $("dexGrid").innerHTML=list.length?list.map(a=>{
+    const n=S.found[a.id]||0;
+    return `<div class="card ${n?"":"locked"}"><div${look(a)}>${a.e}</div><h3>${n?a.n:"???"}</h3>
+    <span class="t" style="background:${T[a.t].c}">${T[a.t].n}</span><div class="n">1 em ${fmt(a.c)}${n?" · "+fmt(n)+"x":""}</div></div>`;
+  }).join(""):`<p>Nenhum animal aqui ainda. Continue rolando!</p>`;
+}
+function renderTiers(){
+  const g={},cnt={};
+  A.forEach(a=>{g[a.t]=(g[a.t]||0)+1/a.c;cnt[a.t]=(cnt[a.t]||0)+1});
+  $("tiers").innerHTML=TK.map(k=>{
+    const p=g[k]||0;const w=Math.max(1.5,(Math.log10(p*1e7+1)/7)*100);
+    const txt=p>=.01?(p*100).toFixed(1).replace(".",",")+"%":"1 em "+fmt(Math.round(1/p));
+    return `<div class="tier"><b style="color:${T[k].c}">${T[k].n}</b><div class="track"><i style="width:${w}%;background:${T[k].c}"></i></div><span>${txt} · ${cnt[k]||0} bichos</span></div>`;
+  }).join("");
+  const ex=A.find(a=>a.id==="coelho");
+  $("vars").innerHTML=V.map(v=>{
+    const a=byId[v.k?"coelho-"+v.k:"coelho"];
+    return `<div class="var"><div${look(a)}>${a.e}</div><h3>${v.k?v.n.trim():"Normal"}</h3><p>${v.m===1?"A versão de sempre":v.m+"x mais rara que a normal"}</p></div>`;
+  }).join("");
+}
+function addLog(a){
+  const l=$("log");const s=document.createElement("span");
+  s.textContent=a.e+" "+a.n;s.style.borderLeft="4px solid "+T[a.t].c;
+  l.prepend(s);while(l.children.length>8)l.lastChild.remove();
+}
+function showFlash(a,isNew){
+  const f=$("flash");const c=T[a.t].c;
+  f.style.background=`radial-gradient(circle at 50% 45%, ${c} 0%, #0a2a20 70%)`;
+  f.innerHTML=`<div><div class="big"><span${look(a)}>${a.e}</span></div><h2>${a.n}!</h2><p>${T[a.t].n} · 1 em ${fmt(a.c)}${isNew?" · NOVO!":""}</p><small>Toque para continuar</small></div>`;
+  f.hidden=false;
+}
+$("flash").addEventListener("click",()=>{$("flash").hidden=true;if(auto)loop()});
+
+function roll(){
+  if(busy||!$("flash").hidden)return;
+  busy=true;$("rollBtn").disabled=true;
+  const luck=(S.rolls%10===9)?3:1;
+  const res=pick(luck);
+  const pet=$("pet");pet.classList.remove("pop");pet.classList.add("spin");
+  $("ptag").hidden=true;$("pchance").textContent=luck>1?"Sorte x3 ativada!":"Sorteando...";
+  const steps=fast?4:14;let i=0;
+  const tick=()=>{
+    if(i<steps){const r=A[Math.floor(Math.random()*A.length)];paint(pet,{f:""});pet.textContent=r.e;$("pname").textContent=r.n;i++;setTimeout(tick,fast?35:60+i*6);return;}
+    pet.classList.remove("spin");void pet.offsetWidth;pet.classList.add("pop");
+    pet.textContent=res.e;paint(pet,res);$("pname").textContent=res.n;tag($("ptag"),res);
+    $("pchance").textContent="Chance: 1 em "+fmt(res.c);
+    S.rolls++;const isNew=!S.found[res.id];S.found[res.id]=(S.found[res.id]||0)+1;
+    const best=byId[S.best];if(!best||res.c>best.c)S.best=res.id;
+    save();renderStats();addLog(res);renderDex();
+    busy=false;$("rollBtn").disabled=false;
+    if(res.c>=1500)showFlash(res,isNew);
+    else if(auto)autoTimer=setTimeout(loop,fast?150:450);
+  };
+  tick();
+}
+function loop(){if(auto)roll()}
+
+$("rollBtn").addEventListener("click",roll);
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&e.target===document.body&&location.hash==="#jogar"){e.preventDefault();if(!$("flash").hidden){$("flash").click();}else roll();}
+});
+$("autoBtn").addEventListener("click",e=>{
+  auto=!auto;e.currentTarget.setAttribute("aria-pressed",auto);
+  clearTimeout(autoTimer);if(auto&&!busy)roll();
+});
+$("fastBtn").addEventListener("click",e=>{fast=!fast;e.currentTarget.setAttribute("aria-pressed",fast)});
+$("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-only"))onlyFound=!onlyFound;else filt=b.dataset.f;
+  renderFilters();renderDex();
+});
+
+let confirmReset=false;
+$("resetBtn").addEventListener("click",e=>{
+  if(!confirmReset){confirmReset=true;e.currentTarget.textContent="Tem certeza? Clique de novo para apagar";setTimeout(()=>{confirmReset=false;e.currentTarget.textContent="Recomeçar coleção"},3500);return;}
+  S={rolls:0,found:{},best:null};save();confirmReset=false;e.currentTarget.textContent="Recomeçar coleção";
+  $("log").innerHTML="";renderStats();renderDex();
+});
+
+renderStats();renderFilters();renderDex();renderTiers();
+
+const PAR=["galinha","coelho-ouro","sapo","raposa","pinguim-gelo","leao","panda-sombra","baleia","unicornio-arco","dragao"];
+$("parade").innerHTML=PAR.map(id=>{const a=byId[id];return a?`<div><span${look(a)}>${a.e}</span></div>`:""}).join("");
+
+const PAGES=["inicio","jogar","animaldex","raridades","sobre"];
+function route(){
+  let h=location.hash.slice(1);if(!PAGES.includes(h))h="inicio";
+  for(const p of PAGES){const el=$(p==="inicio"?"inicio-page":p);el.classList.toggle("on",p===h)}
+  for(const a of $("nav").querySelectorAll("a"))a.classList.toggle("on",a.getAttribute("href")==="#"+h);
+  if(h!=="jogar"){auto=false;clearTimeout(autoTimer);$("autoBtn").setAttribute("aria-pressed","false")}
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>
